@@ -1,6 +1,8 @@
 # YouTube Transcript to ChatGPT
 
-A Flask web application that extracts transcripts from YouTube videos and sends them to ChatGPT for summarization and study notes generation.
+A Flask web application that extracts transcripts from YouTube videos and sends them to multiple AI platforms (ChatGPT, Google Gemini, DeepSeek) for summarization and study notes generation.
+
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-blue.svg)](https://github.com/ChandrachoodR/youtube-transcript-ai)
 
 ## Features
 
