@@ -1,4 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, make_response, send_file
+from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 from youtube_transcript_api import YouTubeTranscriptApi
 import re
 import urllib.parse
@@ -6,14 +8,33 @@ import io
 import datetime
 import requests
 import os
+import logging
+from logging import StreamHandler
 from bs4 import BeautifulSoup
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
+from config import Config
 
 app = Flask(__name__)
+app.config.from_object(Config)
+
+# Apply ProxyFix to handle HTTPS headers from Cloud Run / Load Balancer
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
+csrf = CSRFProtect(app)
+
+# Configure logging
+if not app.debug:
+    # Use StreamHandler (stdout) for Cloud Run / Container environments
+    stream_handler = StreamHandler()
+    stream_handler.setLevel(logging.INFO)
+    app.logger.addHandler(stream_handler)
+
+    app.logger.setLevel(logging.INFO)
+    app.logger.info('YouTube Transcription startup')
 
 def get_youtube_video_id(url):
     """Extract the video ID from a YouTube URL."""
@@ -35,17 +56,26 @@ def get_transcript(video_id):
         transcript_text = ' '.join([item['text'] for item in transcript_list])
         return transcript_text
     except Exception as e:
+        app.logger.error(f"Error retrieving transcript for {video_id}: {str(e)}")
         return f"Error retrieving transcript: {str(e)}"
 
 def get_video_title(video_id):
     """Get the title of a YouTube video."""
     try:
         url = f"https://www.youtube.com/watch?v={video_id}"
-        response = requests.get(url)
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+        
         soup = BeautifulSoup(response.text, 'html.parser')
-        title = soup.find('title').text.replace(' - YouTube', '')
-        return title
+        title_tag = soup.find('title')
+        if title_tag:
+            return title_tag.text.replace(' - YouTube', '')
+        return "YouTube Video"
     except Exception as e:
+        app.logger.error(f"Error retrieving title for {video_id}: {str(e)}")
         return "YouTube Video"
 
 @app.route('/', methods=['GET', 'POST'])
@@ -217,5 +247,4 @@ def download_pdf():
     return response
 
 if __name__ == '__main__':
-    debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
-    app.run(debug=debug)
+    app.run()
