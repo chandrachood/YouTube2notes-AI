@@ -38,14 +38,45 @@ A Flask web application that extracts transcripts from YouTube videos and sends 
 
 ## Usage
 
-1. Run the Flask application:
+### Development
+
+1. Create and activate a virtual environment:
+   ```
+   python -m venv venv
+   venv\Scripts\activate  # Windows
+   ```
+2. Install dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
+3. Run the Flask application:
    ```
    python app.py
    ```
-2. Open your web browser and navigate to `http://127.0.0.1:5000/`
-3. Enter a YouTube video URL and click "Get Transcript"
-4. Review the extracted transcript
-5. Click "Send to ChatGPT" to open ChatGPT in a new tab with the transcript pre-filled
+4. Open your web browser and navigate to `http://127.0.0.1:5000/`
+5. Enter a YouTube video URL and click "Get Transcript"
+6. Review the extracted transcript
+7. Click "Send to ChatGPT" to open ChatGPT in a new tab with the transcript pre-filled
+
+### Production Deployment
+
+For production deployment on Google Cloud Run or similar platforms:
+
+1. Install dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
+2. Run with Gunicorn (Linux/Unix):
+   ```
+   gunicorn --bind 0.0.0.0:8080 wsgi:app
+   ```
+
+   Or on Windows for testing:
+   ```
+   waitress-serve --host 0.0.0.0 --port 8080 wsgi:app
+   ```
+
+   Note: Google Cloud Run expects the app to listen on port 8080 by default.
 
 ## How It Works
 

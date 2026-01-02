@@ -5,6 +5,7 @@ import urllib.parse
 import io
 import datetime
 import requests
+import os
 from bs4 import BeautifulSoup
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
@@ -89,7 +90,7 @@ def send_to_chatgpt():
         return redirect(url_for('index'))
         
     # Create a prompt for ChatGPT
-    prompt = f"Please summarize this YouTube video transcript titled '{video_title}' and create study notes from it:\n\n{transcript}"
+    prompt = f"Please make detailed study notes with actional steps from this YouTube video transcript titled '{video_title}':\n\n{transcript}"
     
     # Encode the prompt for URL
     encoded_prompt = urllib.parse.quote(prompt)
@@ -121,7 +122,7 @@ def send_to_gemini():
         return redirect(url_for('index'))
         
     # Create a prompt for Gemini
-    prompt = f"Please summarize this YouTube video transcript titled '{video_title}' and create study notes from it:\n\n{transcript}"
+    prompt = f"Please make detailed study notes with actional steps from this YouTube video transcript titled '{video_title}':\n\n{transcript}"
     
     # Render the redirect template with Gemini-specific information
     return render_template('redirect.html', 
@@ -140,7 +141,7 @@ def send_to_deepseek():
         return redirect(url_for('index'))
         
     # Create a prompt for DeepSeek
-    prompt = f"Please summarize this YouTube video transcript titled '{video_title}' and create study notes from it:\n\n{transcript}"
+    prompt = f"Please make detailed study notes with actional steps from this YouTube video transcript titled '{video_title}':\n\n{transcript}"
     
     # Render the redirect template with DeepSeek-specific information
     return render_template('redirect.html', 
@@ -216,4 +217,5 @@ def download_pdf():
     return response
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+    app.run(debug=debug)
