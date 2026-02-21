@@ -1,101 +1,106 @@
-# YouTube Transcript to ChatGPT
+# YouTube Transcript to AI
 
-A Flask web application that extracts transcripts from YouTube videos and sends them to multiple AI platforms (ChatGPT, Google Gemini, DeepSeek) for summarization and study notes generation.
+A Flask web app that extracts YouTube transcripts and prepares them for ChatGPT, Google Gemini, or DeepSeek using a copy-and-paste workflow.
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-blue.svg)](https://github.com/ChandrachoodR/youtube-transcript-ai)
 
 ## Features
 
-- Extract transcripts from any YouTube video using the video URL
-- Preview the YouTube video within the application
-- Send the transcript to ChatGPT with a pre-filled prompt for summarization and study notes
-- Download transcripts as formatted PDF documents
-- Clean, responsive user interface with loading indicators
+- Extract transcripts from YouTube URLs (`watch`, `youtu.be`, `embed`, `shorts`, mobile/music URLs)
+- Video preview and title detection
+- One-click copy (prompt + transcript) for ChatGPT, Gemini, and DeepSeek
+- PDF export of transcript content
+- CSRF protection and baseline security response headers
+- Health check endpoint at `/healthz`
 
 ## Requirements
 
-- Python 3.6+
+- Python 3.9+ (3.10 recommended)
 - Flask
+- flask-wtf
 - youtube-transcript-api
 - requests
-- reportlab (for PDF generation)
-- beautifulsoup4 (for extracting video titles)
+- reportlab
+- beautifulsoup4
 
 ## Installation
 
-1. Clone this repository or download the files
-2. Create a virtual environment:
-   ```
+1. Clone this repository.
+2. Create and activate a virtual environment:
+   ```bash
    python -m venv venv
+   # Windows
+   venv\Scripts\activate
+   # macOS/Linux
+   source venv/bin/activate
    ```
-3. Activate the virtual environment:
-   - Windows: `venv\Scripts\activate`
-   - macOS/Linux: `source venv/bin/activate`
-4. Install the required packages:
-   ```
-   pip install flask youtube-transcript-api requests
-   ```
-
-## Usage
-
-### Development
-
-1. Create and activate a virtual environment:
-   ```
-   python -m venv venv
-   venv\Scripts\activate  # Windows
-   ```
-2. Install dependencies:
-   ```
+3. Install dependencies:
+   ```bash
    pip install -r requirements.txt
    ```
-3. Run the Flask application:
+4. Create your environment file:
+   ```bash
+   copy .env.example .env
    ```
+
+## Development
+
+1. Start the app:
+   ```bash
    python app.py
    ```
-4. Open your web browser and navigate to `http://127.0.0.1:5000/`
-5. Enter a YouTube video URL and click "Get Transcript"
-6. Review the extracted transcript
-7. Click "Send to ChatGPT" to open ChatGPT in a new tab with the transcript pre-filled
+2. Open `http://127.0.0.1:5000/`.
+3. Paste a YouTube URL and click **Get Transcript**.
+4. Use one of the AI buttons to copy the prompt + transcript and open the selected AI platform.
 
-### Production Deployment
+## Production Deployment
 
-For production deployment on Google Cloud Run or similar platforms:
+Set these environment variables before start:
 
-1. Install dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
-2. Run with Gunicorn (Linux/Unix):
-   ```
-   gunicorn --bind 0.0.0.0:8080 wsgi:app
-   ```
+- `APP_ENV=production`
+- `SECRET_KEY=<strong-random-value>`
+- `FLASK_DEBUG=False`
+- `PORT=8080` (or platform-provided value)
+- `WEB_CONCURRENCY=2` (optional)
+- `GUNICORN_THREADS=4` (optional)
+- `GUNICORN_TIMEOUT=120` (optional)
 
-   Or on Windows for testing:
-   ```
-   waitress-serve --host 0.0.0.0 --port 8080 wsgi:app
-   ```
+Start with Gunicorn:
 
-   Note: Google Cloud Run expects the app to listen on port 8080 by default.
+```bash
+gunicorn -c gunicorn_config.py app:app
+```
 
-## How It Works
+Windows server test (non-production):
 
-1. The application extracts the video ID from the YouTube URL
-2. It uses the YouTube Transcript API to fetch the transcript
-3. When you click "Send to ChatGPT", it creates a URL with the transcript as a pre-filled prompt
-4. The browser opens ChatGPT with this prompt, ready for summarization
-5. Alternatively, you can download the transcript as a PDF document with the video title and timestamp
+```bash
+waitress-serve --host 0.0.0.0 --port 8080 wsgi:app
+```
 
-## Limitations
+### Docker
 
-- The application requires the YouTube video to have captions/transcripts available
-- Some videos may have disabled transcripts or only have auto-generated ones with lower accuracy
-- The ChatGPT URL approach has limitations as ChatGPT may change its URL structure
-- Very long transcripts might be truncated due to ChatGPT's input limitations
+```bash
+docker build -t youtube-transcript-ai .
+docker run -p 8080:8080 --env-file .env -e APP_ENV=production youtube-transcript-ai
+```
 
-## Future Improvements
+## Verification
 
-- Add support for OpenAI API integration for direct summarization
-- Implement transcript cleaning and formatting options
-- Add language selection for transcripts
-- Include options to customize the ChatGPT prompt
+Run the production verification script:
+
+```bash
+python verify_production.py
+```
+
+It checks:
+
+- config loading
+- CSRF enforcement
+- `/healthz` response
+- security headers
+
+## Notes
+
+- Transcripts depend on YouTube caption availability.
+- Some videos only provide auto-generated captions.
+- Very long transcripts can be large for browser form submission and AI chat input limits.

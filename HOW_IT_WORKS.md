@@ -25,7 +25,7 @@ The application is built using **Python** with the **Flask** web framework. It o
 ### A. Video Processing (The "GET" & "POST" on `/`)
 When a user submits a URL:
 1.  **Validation & ID Extraction**:
-    *   The app uses a robust **Regex** pattern (`get_youtube_video_id` function) to parse the video ID from various YouTube URL formats (standard, short URL `youtu.be`, embeds, etc.).
+    *   The app uses URL parsing (`urllib.parse`) plus strict ID validation (`get_youtube_video_id`) to support standard, short URL (`youtu.be`), embed, shorts, and mobile/music YouTube links.
 2.  **Transcript Retrieval**:
     *   It calls `YouTubeTranscriptApi.get_transcript(video_id)`.
     *   This library acts as a browser, fetching the hidden transcript JSON data that YouTube serves to its player.
@@ -38,7 +38,7 @@ When a user submits a URL:
 The app does **not** use paid API keys for ChatGPT, Gemini, or DeepSeek. Instead, it uses a user-centric "Copy & Paste" workflow to keep the app free and private.
 *   **Routes**: `/send-to-chatgpt`, `/send-to-gemini`, `/send-to-deepseek`.
 *   **Logic**:
-    1.  The backend constructs a **Prompt**: *"Please summarize this YouTube video transcript titled '[Title]' and create study notes from it..."*
+    1.  The backend constructs a reusable **Prompt** for detailed study notes and actionable next steps.
     2.  It renders `redirect.html` instead of immediately redirecting.
     3.  This page presents the user with the pre-formatted prompt and transcript, making it easy to copy the massive text block.
     4.  It provides a button to open the respective AI platform in a new tab.
@@ -56,7 +56,7 @@ The PDF generation is done entirely in-memory using `io.BytesIO` buffers, ensuri
 ```mermaid
 graph TD
     User[User] -->|Submits URL| App[Flask App]
-    App -->|Extract ID| ID_Parser[Regex Logic]
+    App -->|Extract ID| ID_Parser[URL Parser]
     ID_Parser -->|Video ID| API[YouTube Transcript API]
     ID_Parser -->|Video ID| Scraper[BeautifulSoup Scraper]
     

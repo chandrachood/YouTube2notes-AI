@@ -100,7 +100,7 @@
                             </div>
                             <div class="card-body">
                                 <div class="combined-box" id="combined-text" style="max-height: 400px; overflow-y: auto; background-color: #f8f9fa; padding: 1rem; border-radius: 0.25rem; border: 1px solid #dee2e6; text-align: left; white-space: pre-wrap;">
-Please make detailed study notes with actional steps from this YouTube video transcript titled '{{ video_title }}':
+{{ prompt }}
 
 Transcript:
 {{ transcript }}</div>
@@ -115,7 +115,7 @@ Transcript:
                         
                         <div class="card">
                             <div class="card-header bg-light">
-                                <h5 class="mb-0">Next Step: Paste into ChatGPT</h5>
+                                <h5 class="mb-0">Next Step: Paste into {{ ai_platform }}</h5>
                             </div>
                             <div class="card-body text-center">
                                 <p>Open {{ ai_platform }} and paste everything you just copied.</p>
@@ -134,7 +134,7 @@ Transcript:
                             </div>
                             <div class="card-body">
                                 <div class="prompt-box" id="prompt-text">
-                                    Please make detailed study notes with actional steps from this YouTube video transcript titled '{{ video_title }}':
+                                    {{ prompt }}
                                 </div>
                                 <button class="btn btn-outline-primary" onclick="copyToClipboard('prompt-text')">
                                     <i class="bi bi-clipboard"></i> Copy Prompt
@@ -158,7 +158,7 @@ Transcript:
                         
                         <div class="card">
                             <div class="card-header bg-light">
-                                <h5 class="mb-0">Step 3: Open ChatGPT and paste</h5>
+                                <h5 class="mb-0">Step 3: Open {{ ai_platform }} and paste</h5>
                             </div>
                             <div class="card-body text-center">
                                 <p>Open {{ ai_platform }}, paste the prompt first, then paste the transcript below it.</p>
